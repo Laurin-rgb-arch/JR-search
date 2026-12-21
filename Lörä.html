@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f1fb">
+  <title>Lörä — Wissen in neuem Licht</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17243b;
+      background: #eaf1fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #17243b;
+      --muted: #718099;
+      --line: rgba(255, 255, 255, .76);
+      --glass: rgba(255, 255, 255, .55);
+      --blue: #456de2;
+      --shadow: 0 24px 70px rgba(49, 74, 119, .13), inset 0 1px 0 rgba(255, 255, 255, .88);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(255,255,255,.95), transparent 35%),
+        radial-gradient(ellipse at 90% 15%, rgba(178,205,255,.75), transparent 32%),
+        radial-gradient(ellipse at 55% 100%, rgba(227,200,255,.62), transparent 38%),
+        linear-gradient(135deg, #eef4fb 0%, #dfeafa 48%, #f5efff 100%);
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: -1;
+      width: 35vw;
+      height: 35vw;
+      min-width: 280px;
+      min-height: 280px;
+      border-radius: 50%;
+      content: "";
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    body::before {
+      top: 26%;
+      left: -12%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.8), rgba(151,187,255,.24) 45%, transparent 72%);
+    }
+
+    body::after {
+      right: -9%;
+      bottom: 1%;
+      background: radial-gradient(circle at 40% 40%, rgba(255,255,255,.82), rgba(214,174,255,.28) 46%, transparent 72%);
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell {
+      width: min(1440px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 26px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 6px 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.94);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(213,226,255,.58));
+      box-shadow: 0 9px 24px rgba(68,95,156,.15), inset 0 1px 2px white;
+      color: #5272d4;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .brand-name { font-size: 19px; font-weight: 760; letter-spacing: -.045em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 14px;
+      background: rgba(255,255,255,.57);
+      box-shadow: 0 7px 20px rgba(51,74,119,.09), inset 0 1px 0 white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+    }
+
+    .button:hover { transform: translateY(-2px); box-shadow: 0 11px 26px rgba(51,74,119,.15), inset 0 1px 0 white; }
+    .button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid rgba(69,109,226,.38); outline-offset: 3px; }
+    .button.primary { border-color: rgba(255,255,255,.45); background: linear-gradient(135deg, #6485f1, #4568d5); box-shadow: 0 10px 24px rgba(69,103,214,.27), inset 0 1px 0 rgba(255,255,255,.4); color: #fff; }
+    .button.primary:hover { background: linear-gradient(135deg, #7290f4, #5275e3); }
+    .button.subtle { min-height: 35px; padding: 0 12px; background: rgba(255,255,255,.38); font-size: 12px; }
+    .button.danger { color: #a33c57; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 27px;
+      background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.34));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(30px) saturate(165%);
+      -webkit-backdrop-filter: blur(30px) saturate(165%);
+    }
+
+    .glass-card::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,1), transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .sidebar { padding: 21px 16px; }
+    .side-label { margin: 0 10px 12px; color: #8a97ac; font-size: 10px; font-weight: 760; letter-spacing: .14em; text-transform: uppercase; }
+    .search-wrap { position: relative; margin-bottom: 24px; }
+    .search-icon { position: absolute; top: 50%; left: 13px; color: #8c9ab0; transform: translateY(-50%); pointer-events: none; }
+    .search-input {
+      width: 100%;
+      height: 43px;
+      padding: 0 12px 0 38px;
+      border: 1px solid rgba(255,255,255,.92);
+      border-radius: 14px;
+      outline: none;
+      background: rgba(255,255,255,.55);
+      box-shadow: inset 0 2px 6px rgba(66,88,130,.05), 0 1px 0 rgba(255,255,255,.7);
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .search-input::placeholder { color: #9aa6b8; }
+    .article-list { display: grid; gap: 5px; }
+    .article-nav {
+      display: flex;
+      min-height: 39px;
+      align-items: center;
+      gap: 10px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: #60708a;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      transition: .18s ease;
+    }
+
+    .article-nav:hover { background: rgba(255,255,255,.42); color: var(--ink); }
+    .article-nav.active { border-color: rgba(255,255,255,.88); background: rgba(255,255,255,.68); box-shadow: 0 5px 13px rgba(53,78,127,.08), inset 0 1px 0 white; color: #3d5fc4; font-weight: 700; }
+    .nav-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #aebbd0; }
+    .article-nav.active .nav-dot { background: #6280e6; box-shadow: 0 0 0 4px rgba(98,128,230,.12); }
+    .empty-list { padding: 10px; color: var(--muted); font-size: 12px; }
+    .sidebar-foot { margin: 25px 6px 0; padding-top: 16px; border-top: 1px solid rgba(121,142,177,.15); color: #8996a9; font-size: 10px; line-height: 1.6; }
+
+    .main-column { display: grid; gap: 17px; }
+    .hero {
+      display: flex;
+      min-height: 172px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 25px 30px;
+      background:
+        radial-gradient(ellipse at 88% 0%, rgba(255,255,255,.75), transparent 38%),
+        linear-gradient(118deg, rgba(230,239,255,.73), rgba(255,255,255,.47) 55%, rgba(241,230,255,.56));
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 9px; color: #6479b3; font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow-orb { width: 7px; height: 7px; border-radius: 50%; background: #7290ed; box-shadow: 0 0 12px rgba(81,117,228,.6); }
+    h1 { margin: 0; color: #20304c; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.06em; line-height: 1.1; }
+    .hero-copy p { margin: 10px 0 0; color: #74829a; font-size: 13px; }
+    .hero-orb {
+      position: relative;
+      display: grid;
+      width: 111px;
+      height: 111px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.88);
+      border-radius: 37px;
+      background: linear-gradient(145deg, rgba(255,255,255,.8), rgba(193,211,255,.43));
+      box-shadow: 0 15px 34px rgba(94,117,174,.15), inset 0 2px 4px white, inset 0 -7px 14px rgba(140,167,235,.14);
+      color: #6781d5;
+      font-size: 46px;
+      animation: orb-float 5s ease-in-out infinite;
+    }
+
+    .hero-orb::after { position: absolute; top: 12px; left: 19px; width: 43px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.75); content: ""; filter: blur(5px); transform: rotate(-20deg); }
+    .article-card { min-height: 440px; padding: clamp(23px, 4vw, 43px); }
+    .article-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .article-meta { color: #8a97aa; font-size: 11px; }
+    .article-actions { display: flex; gap: 7px; }
+    .article-title { margin: 0 0 10px; color: #20304a; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.055em; line-height: 1.12; }
+    .article-summary { max-width: 720px; margin: 0 0 26px; color: #74829a; font-size: 14px; line-height: 1.7; }
+    .article-body { max-width: 760px; color: #46556e; font-size: 14px; line-height: 1.9; white-space: normal; overflow-wrap: anywhere; }
+    .article-body p { margin: 0 0 17px; }
+    .article-body a { color: #4a68cf; font-weight: 650; text-decoration: none; border-bottom: 1px solid rgba(74,104,207,.3); }
+    .article-body a:hover { border-bottom-color: #4a68cf; }
+    .broken-link { color: #8994a6; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .article-rule { height: 1px; margin: 25px 0 21px; border: 0; background: linear-gradient(90deg, rgba(125,145,179,.2), transparent); }
+    .article-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #9aa5b5; font-size: 10px; }
+    .article-footer strong { color: #73819a; font-weight: 650; }
+    .blank-state { padding: 40px 10px; color: var(--muted); text-align: center; }
+    .search-status { min-height: 15px; margin: -16px 10px 12px; color: #8d99ad; font-size: 10px; }
+    .favorites-toggle { width: 100%; margin: -5px 0 17px; color: #71809a; }
+    .favorites-toggle .nav-dot { display: grid; width: 16px; height: 16px; place-items: center; background: transparent; color: #8d9ab0; font-size: 13px; }
+    .favorites-toggle.active { border-color: rgba(255,255,255,.9); background: rgba(255,255,255,.68); color: #b28231; }
+    .favorites-toggle.active .nav-dot { color: #e4ad43; }
+    .recent-label { margin-top: 21px; }
+    .recent-list:empty { display: none; }
+    .recent-list .article-nav { min-height: 34px; font-size: 11px; }
+    .favorite-button[aria-pressed="true"] { color: #bc8a2c; }
+    .favorite-button[aria-pressed="true"] .favorite-star { color: #e2a936; }
+    .reading-progress { position: absolute; top: 0; left: 0; z-index: 2; width: 0; height: 3px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #6e8eff, #d29dff); box-shadow: 0 0 14px rgba(111,137,255,.7); }
+    .glass-card { background: linear-gradient(145deg, rgba(255,255,255,.65), rgba(255,255,255,.27)); box-shadow: 0 28px 80px rgba(49,74,119,.15), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.24); backdrop-filter: blur(38px) saturate(185%); -webkit-backdrop-filter: blur(38px) saturate(185%); }
+    .glass-card::after { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgba(255,255,255,.23), transparent 28%, transparent 70%, rgba(255,255,255,.13)); content: ""; pointer-events: none; }
+    .glass-card > :not(.reading-progress) { position: relative; z-index: 1; }
+    .article-card { overflow: hidden; }
+    .hero { overflow: hidden; }
+    .button { background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.34)); box-shadow: 0 9px 24px rgba(51,74,119,.11), inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(255,255,255,.38); }
+    .button:hover { box-shadow: 0 14px 32px rgba(51,74,119,.18), inset 0 1px 0 white; }
+    .search-input, .field input, .field textarea { background: linear-gradient(145deg, rgba(255,255,255,.76), rgba(255,255,255,.46)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+    @keyframes orb-float { 0%, 100% { transform: translateY(0) rotate(7deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+    body.dark {
+      color-scheme: dark;
+      --ink: #edf2ff;
+      --muted: #a4b0ca;
+      --line: rgba(219,229,255,.2);
+      --shadow: 0 26px 75px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.18);
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(76,101,161,.28), transparent 35%),
+        radial-gradient(ellipse at 90% 15%, rgba(81,87,166,.38), transparent 32%),
+        radial-gradient(ellipse at 55% 100%, rgba(116,71,146,.24), transparent 38%),
+        linear-gradient(135deg, #111827 0%, #182237 48%, #211a31 100%);
+    }
+    body.dark .glass-card { background: linear-gradient(145deg, rgba(42,54,78,.72), rgba(31,40,61,.54)); box-shadow: var(--shadow); }
+    body.dark .glass-card::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); }
+    body.dark .glass-card::after { background: linear-gradient(125deg, rgba(255,255,255,.07), transparent 28%, transparent 70%, rgba(255,255,255,.04)); }
+    body.dark .brand-mark, body.dark .hero-orb { border-color: rgba(226,235,255,.28); background: linear-gradient(145deg, rgba(161,183,255,.24), rgba(75,91,144,.34)); color: #becbff; }
+    body.dark .button { border-color: rgba(225,234,255,.2); background: linear-gradient(145deg, rgba(93,108,143,.55), rgba(55,66,95,.5)); color: #edf2ff; }
+    body.dark .button.primary { background: linear-gradient(135deg, #647fe0, #545fc1); }
+    body.dark .article-nav { color: #bac5dc; }
+    body.dark .article-nav.active, body.dark .favorites-toggle.active { border-color: rgba(220,230,255,.18); background: rgba(153,174,230,.16); color: #d3ddff; }
+    body.dark .search-input, body.dark .field input, body.dark .field textarea { border-color: rgba(220,230,255,.2); background: rgba(17,26,43,.56); color: var(--ink); }
+    body.dark .hero { background: radial-gradient(ellipse at 88% 0%, rgba(179,193,255,.15), transparent 38%), linear-gradient(118deg, rgba(96,117,174,.22), rgba(42,52,79,.45) 55%, rgba(126,91,152,.2)); }
+    body.dark h1, body.dark .article-title, body.dark .modal h2 { color: #edf2ff; }
+    body.dark .article-summary, body.dark .article-body, body.dark .hero-copy p { color: #b3bfd5; }
+    body.dark .article-body a { color: #a9baff; }
+    body.dark .modal { border-color: rgba(220,230,255,.2); background: linear-gradient(145deg, rgba(44,55,80,.95), rgba(29,37,57,.92)); }
+    body.dark .modal-intro, body.dark .field label, body.dark .editor-tip { color: #b4bfd4; }
+    body.dark .toast { border-color: rgba(220,230,255,.2); background: rgba(41,52,76,.92); color: #edf2ff; }
+    body.dark .article-rule { background: linear-gradient(90deg, rgba(200,215,255,.2), transparent); }
+    .reading-mode .sidebar, .reading-mode .hero { display: none; }
+    .reading-mode .layout { grid-template-columns: minmax(0, 900px); justify-content: center; }
+    .reading-mode .main-column { gap: 0; }
+    .reading-mode .article-card { min-height: 70vh; padding: clamp(32px, 8vw, 90px); }
+
+    .modal-backdrop { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(37,49,74,.24); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(540px, 100%);
+      max-height: min(85vh, 760px);
+      overflow: auto;
+      padding: 27px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(245,248,255,.75));
+      box-shadow: 0 30px 90px rgba(30,46,79,.24), inset 0 1px 0 white;
+      backdrop-filter: blur(36px) saturate(170%);
+      -webkit-backdrop-filter: blur(36px) saturate(170%);
+    }
+
+    .modal h2 { margin: 0; color: var(--ink); font-size: 22px; letter-spacing: -.04em; }
+    .modal-intro { margin: 8px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .field { display: grid; gap: 7px; margin: 14px 0; }
+    .field label { color: #56657d; font-size: 11px; font-weight: 700; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid rgba(255,255,255,.98);
+      border-radius: 13px;
+      outline: none;
+      background: rgba(255,255,255,.73);
+      box-shadow: inset 0 2px 7px rgba(61,79,115,.05), 0 1px 0 white;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .field textarea { min-height: 210px; resize: vertical; line-height: 1.6; }
+    .field input::placeholder, .field textarea::placeholder { color: #a1acbc; }
+    .form-error { min-height: 17px; margin: 0 0 8px; color: #b54660; font-size: 11px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 7px; }
+    .editor-tip { margin: -4px 0 14px; color: #8591a5; font-size: 10px; line-height: 1.6; }
+    .toast { position: fixed; z-index: 9; right: 24px; bottom: 24px; max-width: min(360px, calc(100vw - 48px)); padding: 13px 17px; border: 1px solid rgba(255,255,255,.9); border-radius: 15px; background: rgba(255,255,255,.82); box-shadow: 0 12px 35px rgba(42,59,96,.18), inset 0 1px 0 white; color: #42526c; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: .2s ease; backdrop-filter: blur(25px); }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 28px, 620px); padding-top: 15px; }
+      .topbar { padding: 0 2px 17px; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .sidebar { padding: 15px; }
+      .search-wrap { margin-bottom: 13px; }
+      .article-list { display: flex; gap: 6px; overflow-x: auto; padding: 1px 1px 5px; }
+      .article-nav { min-width: max-content; }
+      .side-label { margin: 0 7px 9px; }
+      .sidebar-foot { display: none; }
+      .recent-label { margin-top: 13px; }
+      .hero { min-height: 145px; padding: 21px; }
+      .hero-orb { width: 77px; height: 77px; border-radius: 28px; font-size: 33px; }
+      .article-card { min-height: 380px; }
+    }
+
+    @media (max-width: 460px) {
+      .brand-caption { display: none; }
+      .top-actions { gap: 6px; }
+      .top-actions .button { min-height: 39px; padding: 0 11px; font-size: 11px; }
+      .top-actions .button span:last-child { display: none; }
+      .top-actions { gap: 5px; }
+      .top-actions .button { min-width: 39px; padding: 0 10px; }
+      .hero-orb { width: 60px; height: 60px; border-radius: 21px; font-size: 27px; }
+      .hero { gap: 9px; }
+      .article-topline { align-items: flex-start; }
+      .article-actions { flex-direction: column; }
+      .article-actions .button { min-height: 31px; }
+      .modal { padding: 22px 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .hero-orb { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Lörä Startseite">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span><span class="brand-name">Lörä</span><span class="brand-caption">Wissen in neuem Licht</span></span>
+      </a>
+      <div class="top-actions">
+        <button class="button" id="themeButton" type="button" aria-label="Design wechseln"><span aria-hidden="true">◐</span><span>Design</span></button>
+        <button class="button" id="randomButton" type="button"><span aria-hidden="true">⤨</span><span>Zufallsartikel</span></button>
+        <button class="button" id="creatorButton" type="button"><span aria-hidden="true">✦</span><span>Erstellermodus</span></button>
+        <button class="button primary" id="newArticleButton" type="button" hidden><span aria-hidden="true">＋</span><span>Artikel schreiben</span></button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="glass-card sidebar" aria-label="Artikelnavigation">
+        <p class="side-label">Entdecken</p>
+        <label class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input class="search-input" id="searchInput" type="search" placeholder="Artikel suchen…" autocomplete="off" aria-label="Artikel suchen">
+        </label>
+        <p class="search-status" id="searchStatus" aria-live="polite"></p>
+        <button class="article-nav favorites-toggle" id="favoritesButton" type="button" aria-pressed="false"><span class="nav-dot" aria-hidden="true">★</span><span>Nur Favoriten</span></button>
+        <p class="side-label">Alle Artikel</p>
+        <nav class="article-list" id="articleList"></nav>
+        <p class="side-label recent-label" id="recentHeading" hidden>Zuletzt besucht</p>
+        <nav class="article-list recent-list" id="recentList"></nav>
+        <p class="sidebar-foot">Ein kleiner Ort für große Gedanken.<br>Dein Wissen wächst mit jedem Artikel.<br><br>Demo: Artikel bleiben in diesem Browser. Das Passwort ist kein echter Zugriffsschutz.</p>
+      </aside>
+
+      <main class="main-column">
+        <section class="glass-card hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-orb"></span>Deine Wissenswelt</div>
+            <h1>Ideen verbinden.<br>Wissen teilen.</h1>
+            <p>Ein lebendiges Nachschlagewerk, das gemeinsam wächst.</p>
+          </div>
+          <div class="hero-orb" aria-hidden="true">✳</div>
+        </section>
+
+        <article class="glass-card article-card" id="articleView" aria-live="polite"><div class="reading-progress" id="readingProgress"></div></article>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="passwordModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+      <h2 id="passwordTitle">Erstellermodus öffnen</h2>
+      <p class="modal-intro">Gib das Ersteller-Passwort ein, um Artikel anzulegen und zu bearbeiten.</p>
+      <form id="passwordForm">
+        <div class="field">
+          <label for="passwordInput">Passwort</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="form-error" id="passwordError" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button" type="button" data-close="passwordModal">Abbrechen</button>
+          <button class="button primary" type="submit">Freischalten</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="editorModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <h2 id="editorTitle">Artikel schreiben</h2>
+      <p class="modal-intro">Teile dein Wissen und verknüpfe es mit anderen Artikeln.</p>
+      <form id="editorForm">
+        <div class="field">
+          <label for="titleInput">Artikelname</label>
+          <input id="titleInput" name="title" maxlength="90" placeholder="Zum Beispiel: Die Milchstraße" required>
+        </div>
+        <div class="field">
+          <label for="summaryInput">Kurzbeschreibung</label>
+          <input id="summaryInput" name="summary" maxlength="180" placeholder="Worum geht es in diesem Artikel?">
+        </div>
+        <div class="field">
+          <label for="contentInput">Artikeltext</label>
+          <textarea id="contentInput" name="content" maxlength="12000" placeholder="Schreibe deinen Artikel hier …" required></textarea>
+        </div>
+        <p class="editor-tip">Verlinke Artikel mit doppelten eckigen Klammern, zum Beispiel: <strong>[[Milchstraße]]</strong>. Absätze werden durch eine Leerzeile getrennt.</p>
+        <p class="form-error" id="editorError" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button" type="button" data-close="editorModal">Abbrechen</button>
+          <button class="button primary" type="submit">Artikel speichern</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const CREATOR_PASSWORD = "1234";
+    const STORAGE_KEY = "lora-wiki-articles-v1";
+    const FAVORITES_KEY = "lora-wiki-favorites-v1";
+    const RECENT_KEY = "lora-wiki-recent-v1";
+    const THEME_KEY = "lora-wiki-theme-v1";
+    const seedArticles = [
+      {
+        title: "Willkommen",
+        summary: "Willkommen bei Lörä – einem Ort, an dem Wissen wächst, sich verbindet und geteilt wird.",
+        content: "Lörä ist dein persönliches, gemeinschaftliches Nachschlagewerk. Hier kannst du Ideen sammeln und Artikel miteinander verknüpfen.\n\nÖffne den Erstellermodus, um einen eigenen Artikel zu schreiben. Im Text kannst du andere Seiten mit [[Wissensnetz]] verlinken.\n\nSchau dir auch den Artikel über [[Liquid Glass]] an und entdecke, wie sich Wissen verbinden lässt.",
+        updatedAt: "Startartikel"
+      },
+      {
+        title: "Wissensnetz",
+        summary: "Ein Wissensnetz entsteht, wenn einzelne Gedanken miteinander in Beziehung treten.",
+        content: "Ein Wissensnetz besteht aus Informationen und den Verbindungen zwischen ihnen. Statt Wissen nur in einer langen Liste abzulegen, führt ein Link von einer Idee zur nächsten.\n\nIn Lörä schreibst du einen Link im Format [[Artikelname]]. Wenn es den Artikel bereits gibt, kannst du direkt dorthin springen. So wächst aus einzelnen Seiten eine miteinander verbundene Wissenswelt.",
+        updatedAt: "Startartikel"
+      },
+      {
+        title: "Liquid Glass",
+        summary: "Eine Gestaltungsidee mit durchscheinenden Flächen, weichen Lichtreflexen und räumlicher Tiefe.",
+        content: "Liquid Glass beschreibt eine visuelle Gestaltung mit transparenten, lichtdurchlässigen Flächen. Weiche Unschärfe, Spiegelungen und subtile Schatten lassen Elemente wie Glas wirken.\n\nGutes Design verbindet diesen Effekt mit klarer Lesbarkeit. Die Inhalte bleiben im Mittelpunkt – so wie hier in Lörä.",
+        updatedAt: "Startartikel"
+      }
+    ];
+
+    const elements = {
+      articleList: document.getElementById("articleList"),
+      articleView: document.getElementById("articleView"),
+      creatorButton: document.getElementById("creatorButton"),
+      newArticleButton: document.getElementById("newArticleButton"),
+      randomButton: document.getElementById("randomButton"),
+      themeButton: document.getElementById("themeButton"),
+      searchInput: document.getElementById("searchInput"),
+      searchStatus: document.getElementById("searchStatus"),
+      favoritesButton: document.getElementById("favoritesButton"),
+      passwordModal: document.getElementById("passwordModal"),
+      passwordForm: document.getElementById("passwordForm"),
+      passwordInput: document.getElementById("passwordInput"),
+      passwordError: document.getElementById("passwordError"),
+      editorModal: document.getElementById("editorModal"),
+      editorForm: document.getElementById("editorForm"),
+      editorTitle: document.getElementById("editorTitle"),
+      titleInput: document.getElementById("titleInput"),
+      summaryInput: document.getElementById("summaryInput"),
+      contentInput: document.getElementById("contentInput"),
+      editorError: document.getElementById("editorError"),
+      toast: document.getElementById("toast"),
+      recentHeading: document.getElementById("recentHeading"),
+      recentList: document.getElementById("recentList")
+    };
+
+    let creatorMode = false;
+    let favoritesOnly = false;
+    let toastTimer;
+    let articles = loadArticles();
+    let favorites = loadStringSet(FAVORITES_KEY);
+    let recentTitles = loadRecentTitles();
+    const requestedTitle = new URLSearchParams(window.location.search).get("artikel");
+    let currentTitle = articles.find(article => article.title.toLocaleLowerCase() === requestedTitle?.toLocaleLowerCase())?.title ?? articles[0]?.title ?? "";
+    document.body.classList.toggle("dark", readTheme() === "dark");
+
+    function loadStringSet(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) ?? "[]");
+        return new Set(Array.isArray(parsed) ? parsed.filter(value => typeof value === "string") : []);
+      } catch (error) {
+        console.error(`Gespeicherte Daten (${key}) konnten nicht geladen werden:`, error);
+        showToast("Einstellungen konnten nicht geladen werden.");
+        return new Set();
+      }
+    }
+
+    function loadRecentTitles() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+        return Array.isArray(parsed) ? parsed.filter(value => typeof value === "string").slice(0, 5) : [];
+      } catch (error) {
+        console.error("Zuletzt besuchte Artikel konnten nicht geladen werden:", error);
+        showToast("Der Verlauf konnte nicht geladen werden.");
+        return [];
+      }
+    }
+
+    function readTheme() {
+      try {
+        return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+      } catch (error) {
+        console.error("Das Design konnte nicht geladen werden:", error);
+        showToast("Das gespeicherte Design konnte nicht geladen werden.");
+        return "light";
+      }
+    }
+
+    function loadArticles() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return [...seedArticles];
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed) || parsed.some(article =>
+          typeof article?.title !== "string" ||
+          typeof article?.summary !== "string" ||
+          typeof article?.content !== "string"
+        )) {
+          throw new Error("Die gespeicherten Artikel haben ein ungültiges Format.");
+        }
+        return parsed;
+      } catch (error) {
+        console.error("Artikel konnten nicht geladen werden:", error);
+        showToast("Gespeicherte Artikel konnten nicht geladen werden.");
+        return [...seedArticles];
+      }
+    }
+
+    function saveArticles() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+      } catch (error) {
+        console.error("Artikel konnten nicht gespeichert werden:", error);
+        showToast("Speichern fehlgeschlagen. Prüfe den Speicherplatz deines Browsers.");
+        return false;
+      }
+      return true;
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+        return true;
+      } catch (error) {
+        console.error("Favoriten konnten nicht gespeichert werden:", error);
+        showToast("Favoriten konnten nicht gespeichert werden.");
+        return false;
+      }
+    }
+
+    function saveRecentTitles() {
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(recentTitles));
+      } catch (error) {
+        console.error("Der Artikelverlauf konnte nicht gespeichert werden:", error);
+        showToast("Der Artikelverlauf konnte nicht gespeichert werden.");
+      }
+    }
+
+    function showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => elements.toast.classList.remove("visible"), 3000);
+    }
+
+    function articleByTitle(title) {
+      return articles.find(article => article.title.toLocaleLowerCase() === title.toLocaleLowerCase());
+    }
+
+    function renderList() {
+      const terms = elements.searchInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      const visibleArticles = articles
+        .filter(article => {
+          const searchableText = `${article.title} ${article.summary} ${article.content}`.toLocaleLowerCase();
+          return terms.every(term => searchableText.includes(term));
+        })
+        .filter(article => !favoritesOnly || favorites.has(article.title))
+        .sort((a, b) => a.title.localeCompare(b.title, "de"));
+
+      elements.searchStatus.textContent = `${visibleArticles.length} von ${articles.length} Artikeln${favoritesOnly ? " · Favoriten" : ""}`;
+      elements.favoritesButton.classList.toggle("active", favoritesOnly);
+      elements.favoritesButton.setAttribute("aria-pressed", String(favoritesOnly));
+      elements.articleList.replaceChildren();
+      if (visibleArticles.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-list";
+        empty.textContent = favoritesOnly && favorites.size === 0 ? "Noch keine Favoriten gespeichert." : "Keine Artikel gefunden.";
+        elements.articleList.append(empty);
+      } else {
+        for (const article of visibleArticles) {
+          elements.articleList.append(createArticleNavButton(article));
+        }
+      }
+      renderRecentArticles();
+    }
+
+    function createArticleNavButton(article) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `article-nav${article.title === currentTitle ? " active" : ""}`;
+      button.setAttribute("aria-current", article.title === currentTitle ? "page" : "false");
+      const dot = document.createElement("span");
+      dot.className = "nav-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = article.title;
+      button.append(dot, label);
+      button.addEventListener("click", () => openArticle(article.title));
+      return button;
+    }
+
+    function renderRecentArticles() {
+      elements.recentList.replaceChildren();
+      const recent = recentTitles.map(title => articleByTitle(title)).filter(Boolean);
+      elements.recentHeading.hidden = recent.length === 0;
+      for (const article of recent) {
+        elements.recentList.append(createArticleNavButton(article));
+      }
+    }
+
+    function appendLinkedText(parent, text) {
+      const linkPattern = /\[\[([^\]]+)\]\]/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = linkPattern.exec(text)) !== null) {
+        parent.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        const title = match[1].trim();
+        const linkTarget = articleByTitle(title);
+        if (linkTarget) {
+          const link = document.createElement("a");
+          link.href = "#";
+          link.textContent = title;
+          link.addEventListener("click", event => {
+            event.preventDefault();
+            openArticle(linkTarget.title);
+          });
+          parent.append(link);
+        } else {
+          const missing = document.createElement("span");
+          missing.className = "broken-link";
+          missing.textContent = title;
+          parent.append(missing);
+        }
+        lastIndex = match.index + match[0].length;
+      }
+      parent.append(document.createTextNode(text.slice(lastIndex)));
+    }
+
+    function renderArticle() {
+      const article = articleByTitle(currentTitle);
+      elements.articleView.replaceChildren();
+      const progress = document.createElement("div");
+      progress.className = "reading-progress";
+      progress.id = "readingProgress";
+      elements.articleView.append(progress);
+      if (!article) {
+        const empty = document.createElement("div");
+        empty.className = "blank-state";
+        empty.textContent = "Wähle einen Artikel aus der Liste aus.";
+        elements.articleView.append(empty);
+        return;
+      }
+
+      const topLine = document.createElement("div");
+      topLine.className = "article-topline";
+      const meta = document.createElement("span");
+      meta.className = "article-meta";
+      meta.textContent = "Lörä · Wissensartikel";
+      topLine.append(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "article-actions";
+      const favoriteButton = document.createElement("button");
+      favoriteButton.type = "button";
+      favoriteButton.className = "button subtle favorite-button";
+      favoriteButton.setAttribute("aria-pressed", String(favorites.has(article.title)));
+      favoriteButton.setAttribute("aria-label", favorites.has(article.title) ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen");
+      favoriteButton.innerHTML = `<span class="favorite-star" aria-hidden="true">${favorites.has(article.title) ? "★" : "☆"}</span><span>${favorites.has(article.title) ? "Gespeichert" : "Merken"}</span>`;
+      favoriteButton.addEventListener("click", () => toggleFavorite(article.title));
+      actions.append(favoriteButton);
+      const shareButton = document.createElement("button");
+      shareButton.type = "button";
+      shareButton.className = "button subtle";
+      shareButton.textContent = "Teilen";
+      shareButton.addEventListener("click", () => shareArticle(article));
+      actions.append(shareButton);
+      const readingButton = document.createElement("button");
+      readingButton.type = "button";
+      readingButton.className = "button subtle";
+      readingButton.textContent = document.body.classList.contains("reading-mode") ? "Ansicht schließen" : "Lesemodus";
+      readingButton.addEventListener("click", () => {
+        document.body.classList.toggle("reading-mode");
+        renderArticle();
+      });
+      actions.append(readingButton);
+      if (creatorMode) {
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "button subtle";
+        editButton.textContent = "Bearbeiten";
+        editButton.addEventListener("click", () => openEditor(article));
+        actions.append(editButton);
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "button subtle danger";
+        deleteButton.textContent = "Löschen";
+        deleteButton.addEventListener("click", () => deleteArticle(article.title));
+        actions.append(deleteButton);
+      }
+      topLine.append(actions);
+
+      const title = document.createElement("h2");
+      title.className = "article-title";
+      title.textContent = article.title;
+      const summary = document.createElement("p");
+      summary.className = "article-summary";
+      summary.textContent = article.summary;
+      const body = document.createElement("div");
+      body.className = "article-body";
+      for (const paragraphText of article.content.split(/\n\s*\n/).filter(Boolean)) {
+        const paragraph = document.createElement("p");
+        appendLinkedText(paragraph, paragraphText);
+        body.append(paragraph);
+      }
+      const rule = document.createElement("hr");
+      rule.className = "article-rule";
+      const footer = document.createElement("div");
+      footer.className = "article-footer";
+      const footerText = document.createElement("span");
+      footerText.append("Zuletzt geändert: ");
+      const updated = document.createElement("strong");
+      updated.textContent = article.updatedAt || "Unbekannt";
+      footerText.append(updated);
+      const count = document.createElement("span");
+      count.textContent = `${articles.length} Artikel in Lörä`;
+      footer.append(footerText, count);
+      elements.articleView.append(topLine, title, summary, body, rule, footer);
+      updateReadingProgress();
+    }
+
+    function openArticle(title) {
+      const article = articleByTitle(title);
+      if (!article) return;
+      currentTitle = article.title;
+      recentTitles = [currentTitle, ...recentTitles.filter(item => item !== currentTitle)].slice(0, 5);
+      saveRecentTitles();
+      renderList();
+      renderArticle();
+    }
+
+    function toggleFavorite(title) {
+      const wasFavorite = favorites.has(title);
+      if (wasFavorite) favorites.delete(title);
+      else favorites.add(title);
+      if (!saveFavorites()) {
+        if (wasFavorite) favorites.add(title);
+        else favorites.delete(title);
+        return;
+      }
+      renderList();
+      renderArticle();
+      showToast(wasFavorite ? "Aus Favoriten entfernt." : "Zu Favoriten hinzugefügt.");
+    }
+
+    async function shareArticle(article) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("artikel", article.title);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: article.title, text: article.summary, url: url.href });
+          return;
+        }
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url.href);
+        } else {
+          const input = document.createElement("textarea");
+          input.value = url.href;
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.append(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          if (!copied) throw new Error("Die Zwischenablage ist nicht verfügbar.");
+        }
+        showToast("Artikellink wurde kopiert.");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Der Artikellink konnte nicht geteilt werden:", error);
+          showToast("Teilen ist in diesem Browser nicht verfügbar.");
+        }
+      }
+    }
+
+    function updateReadingProgress() {
+      const progress = document.getElementById("readingProgress");
+      if (!progress) return;
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percentage = scrollableHeight > 0 ? Math.min(100, (window.scrollY / scrollableHeight) * 100) : 0;
+      progress.style.width = `${percentage}%`;
+    }
+
+    function toggleTheme() {
+      const dark = !document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", dark);
+      try {
+        localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+      } catch (error) {
+        document.body.classList.toggle("dark", !dark);
+        console.error("Das Design konnte nicht gespeichert werden:", error);
+        showToast("Das Design konnte nicht gespeichert werden.");
+        return;
+      }
+      elements.themeButton.setAttribute("aria-label", dark ? "Helles Design einschalten" : "Dunkles Design einschalten");
+      showToast(dark ? "Dunkles Glass-Design aktiviert." : "Helles Glass-Design aktiviert.");
+    }
+
+    function setCreatorMode(enabled) {
+      creatorMode = enabled;
+      elements.newArticleButton.hidden = !enabled;
+      elements.creatorButton.innerHTML = enabled
+        ? '<span aria-hidden="true">✓</span><span>Modus beenden</span>'
+        : '<span aria-hidden="true">✦</span><span>Erstellermodus</span>';
+      elements.creatorButton.setAttribute("aria-pressed", String(enabled));
+      renderArticle();
+      if (enabled) showToast("Erstellermodus ist für diese Sitzung aktiv.");
+    }
+
+    function openEditor(article = null) {
+      if (!creatorMode) return;
+      elements.editorForm.reset();
+      elements.editorError.textContent = "";
+      elements.editorTitle.textContent = article ? "Artikel bearbeiten" : "Artikel schreiben";
+      elements.titleInput.readOnly = Boolean(article);
+      elements.titleInput.value = article?.title ?? "";
+      elements.summaryInput.value = article?.summary ?? "";
+      elements.contentInput.value = article?.content ?? "";
+      elements.editorModal.hidden = false;
+      elements.titleInput.focus();
+    }
+
+    function deleteArticle(title) {
+      if (!creatorMode || !window.confirm(`Möchtest du „${title}“ wirklich löschen?`)) return;
+      const nextArticles = articles.filter(article => article.title !== title);
+      const previousArticles = articles;
+      articles = nextArticles;
+      if (!saveArticles()) {
+        articles = previousArticles;
+        return;
+      }
+      favorites.delete(title);
+      recentTitles = recentTitles.filter(item => item !== title);
+      saveFavorites();
+      saveRecentTitles();
+      currentTitle = articles[0]?.title ?? "";
+      renderList();
+      renderArticle();
+      showToast("Artikel wurde gelöscht.");
+    }
+
+    elements.creatorButton.addEventListener("click", () => {
+      if (creatorMode) {
+        setCreatorMode(false);
+        showToast("Erstellermodus wurde beendet.");
+        return;
+      }
+      elements.passwordError.textContent = "";
+      elements.passwordForm.reset();
+      elements.passwordModal.hidden = false;
+      elements.passwordInput.focus();
+    });
+
+    elements.passwordForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (elements.passwordInput.value !== CREATOR_PASSWORD) {
+        elements.passwordError.textContent = "Das Passwort ist leider nicht richtig.";
+        elements.passwordInput.select();
+        return;
+      }
+      elements.passwordModal.hidden = true;
+      setCreatorMode(true);
+    });
+
+    elements.newArticleButton.addEventListener("click", () => openEditor());
+    elements.searchInput.addEventListener("input", renderList);
+    elements.favoritesButton.addEventListener("click", () => {
+      favoritesOnly = !favoritesOnly;
+      renderList();
+    });
+    elements.themeButton.addEventListener("click", toggleTheme);
+    elements.randomButton.addEventListener("click", () => {
+      if (articles.length === 0) {
+        showToast("Es gibt noch keine Artikel.");
+        return;
+      }
+      const choices = articles.filter(article => article.title !== currentTitle);
+      const article = choices[Math.floor(Math.random() * choices.length)] ?? articles[0];
+      openArticle(article.title);
+      showToast(`Zufallsartikel: ${article.title}`);
+    });
+
+    elements.editorForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!creatorMode) return;
+      const title = elements.titleInput.value.trim();
+      const summary = elements.summaryInput.value.trim();
+      const content = elements.contentInput.value.trim();
+      if (!title || !content) {
+        elements.editorError.textContent = "Bitte gib einen Artikelnamen und einen Artikeltext ein.";
+        return;
+      }
+      const index = articles.findIndex(article => article.title === elements.titleInput.value);
+      const existing = articleByTitle(title);
+      if (existing && index < 0) {
+        elements.editorError.textContent = "Ein Artikel mit diesem Namen existiert bereits.";
+        return;
+      }
+
+      const updatedAt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(new Date());
+      const nextArticle = { title, summary, content, updatedAt };
+      const previousArticles = articles;
+      articles = [...articles];
+      if (index >= 0) articles[index] = nextArticle;
+      else articles.push(nextArticle);
+      if (!saveArticles()) {
+        articles = previousArticles;
+        return;
+      }
+      currentTitle = title;
+      elements.editorModal.hidden = true;
+      elements.searchInput.value = "";
+      renderList();
+      renderArticle();
+      showToast(index >= 0 ? "Änderungen gespeichert." : "Neuer Artikel wurde erstellt.");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById(button.dataset.close).hidden = true;
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.hidden = true;
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        elements.passwordModal.hidden = true;
+        elements.editorModal.hidden = true;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        elements.searchInput.focus();
+      }
+    });
+
+    window.addEventListener("scroll", updateReadingProgress, { passive: true });
+    elements.themeButton.setAttribute("aria-label", document.body.classList.contains("dark") ? "Helles Design einschalten" : "Dunkles Design einschalten");
+    renderList();
+    renderArticle();
+  </script>
+</body>
+</html>
